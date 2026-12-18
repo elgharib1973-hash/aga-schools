@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#155b98">
+<title>دليل مدارس إدارة أجا التعليمية</title>
+<style>
+:root{--blue:#155b98;--blue2:#1976c9;--ink:#18344d;--muted:#6d8295;--bg:#f1f6fc;--line:#dce7f1;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.7}
+.wrap{width:min(100% - 28px,980px);margin:24px auto 50px}
+.hero{background:linear-gradient(135deg,#104a7d,#1685d1);color:#fff;border-radius:28px;padding:32px 26px 28px;box-shadow:0 14px 35px #164f8022}
+.hero h1{font-size:clamp(25px,5vw,38px);margin:0 0 7px}
+.hero p{margin:0;color:#e6f3ff;font-size:16px}
+.pill{display:inline-block;margin-top:18px;padding:7px 16px;border-radius:30px;background:#ffffff20;color:#fff;font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:20px;box-shadow:0 6px 22px #193f5d0a}
+.search-label,.field label{display:block;font-weight:bold;margin-bottom:8px}
+input,select{font:inherit;width:100%;padding:13px 14px;border:1px solid #cddae7;border-radius:13px;background:#fbfdff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #1976c91c}
+.search{font-size:17px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 4px 12px}
+.section-head h2{font-size:22px;margin:0}
+.count{background:#e2effb;color:#245b87;border-radius:25px;padding:5px 14px;font-size:14px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:13px}
+.school{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;min-width:0;box-shadow:0 4px 15px #173d5c08}
+.school-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:#eaf3fc;display:grid;place-items:center;font-size:25px}
+.school-info{min-width:0;flex:1}
+.school-name{font-weight:bold;overflow-wrap:anywhere}
+.school-cat{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+button,.linkbtn{font:inherit;border:0;border-radius:11px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.primary{background:var(--blue2);color:#fff}
+.secondary{background:#eaf2fa;color:#24577f}
+.danger{background:#fff0f0;color:#a83232}
+button:disabled{opacity:.5;cursor:not-allowed}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd9e7;border-radius:17px;padding:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+small.note{display:block;color:var(--muted);margin-top:10px}
+footer{text-align:center;color:#71869a;font-size:13px;padding:24px 8px}
+.hidden{display:none!important}
+@media(max-width:560px){.wrap{width:min(100% - 18px,980px);margin-top:10px}.hero{border-radius:22px;padding:25px 18px}.panel{padding:15px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.school{align-items:flex-start}.school .actions button,.school .actions a{font-size:12px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <h1>دليل مدارس إدارة أجا التعليمية</h1>
+    <p>دليل الصفحات الرسمية للمدارس — ابحث عن مدرستك وافتح صفحتها بسهولة.</p>
+    <span class="pill">إدارة أجا التعليمية · محافظة الدقهلية</span>
+  </header>
+
+  <section class="panel">
+    <label class="search-label" for="search">🔎 ابحث عن اسم المدرسة</label>
+    <input class="search" id="search" type="search" placeholder="اكتب اسم المدرسة..." autocomplete="off">
+  </section>
+
+  <div class="section-head">
+    <h2>المدارس المدرجة بالدليل</h2>
+    <span class="count" id="count">0 مدرسة</span>
+  </div>
+  <section class="grid" id="schoolList" aria-live="polite"></section>
+
+  <section class="panel" id="editor">
+    <h2 style="margin:0 0 14px;font-size:21px">➕ إضافة مدرسة إلى الدليل</h2>
+    <form id="schoolForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="schoolName">اسم المدرسة</label>
+          <input id="schoolName" required maxlength="120" placeholder="مثال: مدرسة ...">
+        </div>
+        <div class="field">
+          <label for="schoolType">نوع / مرحلة المدرسة</label>
+          <select id="schoolType">
+            <option>ابتدائي</option><option>إعدادي</option><option>ثانوي عام</option>
+            <option>ثانوي فني</option><option>تعليم أساسي</option><option>رسمي لغات</option>
+            <option>تربية خاصة</option><option>رياض أطفال</option><option>أخرى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="schoolLink">رابط صفحة فيسبوك الرسمية</label>
+          <input id="schoolLink" type="url" placeholder="https://www.facebook.com/..." dir="ltr">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="primary" type="submit" id="saveBtn">إضافة المدرسة</button>
+        <button class="secondary hidden" type="button" id="cancelEdit">إلغاء التعديل</button>
+      </div>
+    </form>
+    <small class="note">يمكنك إضافة اسم المدرسة أولًا وترك الرابط فارغًا، ثم تعديله لاحقًا عند توفر الرابط.</small>
+  </section>
+
+  <section class="panel">
+    <h3 style="margin:0">💾 حفظ ونقل بيانات الدليل</h3>
+    <p style="margin:5px 0;color:var(--muted);font-size:14px">المدارس التي تضيفها تُحفظ على هذا المتصفح والجهاز. استخدم تصدير نسخة احتياطية للاحتفاظ ببياناتك أو نقلها إلى جهاز آخر.</p>
+    <div class="tools">
+      <button class="secondary" id="exportBtn" type="button">تصدير نسخة احتياطية</button>
+      <button class="secondary" id="importBtn" type="button">استيراد نسخة احتياطية</button>
+      <input class="hidden" id="importFile" type="file" accept="application/json">
+    </div>
+    <small class="note">مهم: هذه النسخة تحفظ البيانات محليًا في المتصفح. عند نشر الموقع على الإنترنت، ستظهر الصفحة للزوار، لكن إضافاتك الشخصية لن تظهر تلقائيًا على أجهزة الآخرين. لتحديث الدليل للجميع، ستحتاج إلى تعديل ملف البيانات وإعادة نشره أو ربطه بقاعدة بيانات.</small>
+  </section>
+  <footer>دليل الصفحات الرسمية لمدارس إدارة أجا التعليمية</footer>
+</main>
+<script>
+const KEY = "aga_school_directory_v1";
+let schools = [];
+let editingId = null;
+const $ = id => document.getElementById(id);
+function load(){
+  try { schools = JSON.parse(localStorage.getItem(KEY) || "[]"); if(!Array.isArray(schools)) schools=[]; }
+  catch(e){ schools=[]; }
+}
+function persist(){ localStorage.setItem(KEY, JSON.stringify(schools)); }
+function safeUrl(value){
+  try { const u = new URL(value); return (u.protocol === "https:" || u.protocol === "http:") ? u.href : ""; }
+  catch(e){ return ""; }
+}
+function render(){
+  const q = $("search").value.trim().toLocaleLowerCase("ar");
+  const shown = schools.filter(s => (s.name+" "+s.type).toLocaleLowerCase("ar").includes(q));
+  $("count").textContent = `${shown.length} من ${schools.length} مدرسة`;
+  const list = $("schoolList"); list.replaceChildren();
+  if(!shown.length){
+    const empty = document.createElement("div"); empty.className="empty";
+    empty.textContent = schools.length ? "لا توجد مدرسة مطابقة لبحثك." : "لم تتم إضافة مدارس بعد. ابدأ بإضافة اسم أول مدرسة ورابط صفحتها.";
+    list.append(empty); return;
+  }
+  shown.forEach(s=>{
+    const card=document.createElement("article"); card.className="school";
+    const ico=document.createElement("div"); ico.className="school-icon"; ico.textContent="🏫";
+    const info=document.createElement("div"); info.className="school-info";
+    const name=document.createElement("div"); name.className="school-name"; name.textContent=s.name;
+    const cat=document.createElement("div"); cat.className="school-cat"; cat.textContent=s.type || "مدرسة";
+    const actions=document.createElement("div"); actions.className="actions";
+    if(s.link && safeUrl(s.link)){
+      const a=document.createElement("a"); a.className="linkbtn primary"; a.href=safeUrl(s.link); a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="فتح الصفحة"; actions.append(a);
+    } else {
+      const no=document.createElement("span"); no.className="linkbtn secondary"; no.textContent="لم يُضف الرابط بعد"; actions.append(no);
+    }
+    const edit=document.createElement("button"); edit.className="secondary"; edit.textContent="تعديل"; edit.onclick=()=>startEdit(s.id);
+    const del=document.createElement("button"); del.className="danger"; del.textContent="حذف"; del.onclick=()=>removeSchool(s.id);
+    actions.append(edit,del); info.append(name,cat,actions); card.append(ico,info); list.append(card);
+  });
+}
+function resetForm(){
+  editingId=null; $("schoolForm").reset(); $("saveBtn").textContent="إضافة المدرسة"; $("cancelEdit").classList.add("hidden");
+}
+function startEdit(id){
+  const s=schools.find(x=>x.id===id); if(!s)return;
+  editingId=id; $("schoolName").value=s.name; $("schoolType").value=s.type; $("schoolLink").value=s.link||"";
+  $("saveBtn").textContent="حفظ التعديلات"; $("cancelEdit").classList.remove("hidden");
+  $("editor").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function removeSchool(id){
+  const s=schools.find(x=>x.id===id); if(!s)return;
+  if(confirm(`هل تريد حذف "${s.name}" من الدليل؟`)){schools=schools.filter(x=>x.id!==id);persist();render();if(editingId===id)resetForm();}
+}
+$("schoolForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("schoolName").value.trim(), type=$("schoolType").value, raw=$("schoolLink").value.trim();
+  if(!name)return;
+  if(raw && !safeUrl(raw)){alert("من فضلك أدخل رابطًا صحيحًا يبدأ بـ https:// أو http://");return;}
+  if(editingId){const s=schools.find(x=>x.id===editingId);if(s)Object.assign(s,{name,type,link:raw});}
+  else schools.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),name,type,link:raw});
+  persist();resetForm();render();
+});
+$("cancelEdit").onclick=resetForm;
+$("search").addEventListener("input",render);
+$("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(schools,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="aga-schools-backup.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data)||!data.every(s=>s&&typeof s.name==="string"))throw new Error();
+    schools=data.map(s=>({id:s.id||String(Date.now()+Math.random()),name:s.name,type:s.type||"أخرى",link:s.link||""}));
+    persist();render();alert("تم استيراد البيانات بنجاح.");
+  }catch(err){alert("تعذر قراءة الملف. تأكد أنه نسخة احتياطية صحيحة من الدليل.");}
+  e.target.value="";
+};
+load();render();
+</script>
+</body>
+</html>
