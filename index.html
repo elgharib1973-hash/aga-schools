@@ -1,4 +1,306 @@
-<!doctype html>
+<<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل مدارس إدارة أجا التعليمية</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Tahoma,Arial;background:#f3f6fa;margin:0;color:#243247}
+header{background:#126b50;color:white;text-align:center;padding:24px 12px}
+header h1{font-size:23px;margin:0 0 8px}
+main{max-width:850px;margin:20px auto;padding:12px}
+.panel{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
+input,select{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5df;border-radius:7px;font-size:16px}
+button{border:0;border-radius:7px;padding:11px 17px;margin:5px;cursor:pointer;font-size:15px;background:#126b50;color:white}
+button.red{background:#b83232}
+button.gray{background:#536273}
+.school{border-bottom:1px solid #ddd;padding:13px 3px}
+.school h3{margin:5px 0}
+.school a{color:#087bba}
+.small{color:#657386;font-size:14px}
+.hidden{display:none}
+#message{padding:10px;color:#126b50}
+footer{text-align:center;padding:20px;color:#657386}
+</style>
+</head>
+<body>
+
+<header>
+<h1>دليل مدارس إدارة أجا التعليمية</h1>
+<div>دليل المدارس وخدمات البحث</div>
+</header>
+
+<main>
+<section class="panel">
+<h3>البحث عن مدرسة</h3>
+<input id="search" placeholder="اكتب اسم المدرسة للبحث...">
+<div id="count" class="small"></div>
+<div id="schools">جارٍ تحميل المدارس...</div>
+</section>
+
+<section class="panel">
+<h3>دخول المسؤول</h3>
+<div id="loginArea">
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn">تسجيل الدخول</button>
+</div>
+<div id="adminArea" class="hidden">
+<p>تم تسجيل الدخول كمسؤول.</p>
+<button id="logoutBtn" class="gray">تسجيل الخروج</button>
+</div>
+<div id="message"></div>
+</section>
+
+<section class="panel hidden" id="manageArea">
+<h3 id="formTitle">إضافة مدرسة جديدة</h3>
+<form id="schoolForm">
+<input id="schoolName" required placeholder="اسم المدرسة">
+<select id="schoolType">
+<option value="ابتدائي">ابتدائي</option>
+<option value="إعدادي">إعدادي</option>
+<option value="ثانوي">ثانوي</option>
+<option value="تعليم فني">تعليم فني</option>
+<option value="أخرى">أخرى</option>
+</select>
+<input id="schoolLink" type="url" placeholder="رابط المدرسة (اختياري)">
+<button type="submit" id="saveBtn">حفظ المدرسة</button>
+<button type="button" id="cancelBtn" class="gray hidden">إلغاء التعديل</button>
+</form>
+</section>
+</main>
+
+<footer>دليل مدارس إدارة أجا التعليمية</footer>
+
+<script>
+const SUPABASE_URL = "https://etuuupftkvxfubquafyw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_MVMcJp6rPMjv2croGfg8JQ_NxUKOfOQ";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let isAdmin = false;
+let editingId = null;
+let allSchools = [];
+
+const $ = id => document.getElementById(id);
+
+function message(text, error=false) {
+  $("message").textContent = text;
+  $("message").style.color = error ? "#b83232" : "#126b50";
+}
+
+async function loadSchools() {
+  $("schools").textContent = "جارٍ تحميل المدارس...";
+  const {data, error} = await db
+    .from("schools")
+    .select("*")
+    .order("name");
+
+  if (error) {
+    $("schools").textContent = "تعذر تحميل المدارس: " + error.message;
+    return;
+  }
+
+  allSchools = data || [];
+  renderSchools();
+}
+
+function renderSchools() {
+  const query = $("search").value.trim().toLowerCase();
+  const filtered = allSchools.filter(s =>
+    (s.name || "").toLowerCase().includes(query) ||
+    (s.type || "").toLowerCase().includes(query)
+  );
+
+  $("count").textContent = "عدد المدارس: " + filtered.length;
+  $("schools").replaceChildren();
+
+  if (!filtered.length) {
+    $("schools").textContent = "لا توجد مدارس مطابقة للبحث.";
+    return;
+  }
+
+  filtered.forEach(s => {
+    const item = document.createElement("div");
+    item.className = "school";
+
+    const title = document.createElement("h3");
+    title.textContent = s.name;
+
+    const type = document.createElement("div");
+    type.className = "small";
+    type.textContent = "المرحلة: " + (s.type || "أخرى");
+
+    item.append(title, type);
+
+    if (s.link) {
+      try {
+        const url = new URL(s.link);
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          const a = document.createElement("a");
+          a.href = url.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "زيارة رابط المدرسة";
+          item.append(document.createElement("br"), a);
+        }
+      } catch (_) {}
+    }
+
+    if (isAdmin) {
+      const edit = document.createElement("button");
+      edit.textContent = "تعديل";
+      edit.addEventListener("click", () => startEdit(s));
+
+      const del = document.createElement("button");
+      del.textContent = "حذف";
+      del.className = "red";
+      del.addEventListener("click", () => deleteSchool(s));
+
+      item.append(edit, del);
+    }
+
+    $("schools").append(item);
+  });
+}
+
+async function checkAdmin() {
+  const {data: {session}} = await db.auth.getSession();
+
+  $("loginArea").classList.toggle("hidden", !!session);
+  $("adminArea").classList.toggle("hidden", !session);
+
+  isAdmin = false;
+
+  if (session) {
+    const {data, error} = await db.rpc("is_directory_admin");
+    isAdmin = !error && data === true;
+    if (!isAdmin) {
+      message("هذا الحساب ليس لديه صلاحية إدارة الموقع.", true);
+    } else {
+      message("أهلًا بك، يمكنك إدارة المدارس.");
+    }
+  } else {
+    message("");
+  }
+
+  $("manageArea").classList.toggle("hidden", !isAdmin);
+  if (!isAdmin) resetForm();
+  renderSchools();
+}
+
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    message("اكتب البريد الإلكتروني وكلمة المرور.", true);
+    return;
+  }
+
+  const {error} = await db.auth.signInWithPassword({email, password});
+
+  if (error) {
+    message("تعذر تسجيل الدخول: " + error.message, true);
+    return;
+  }
+
+  $("password").value = "";
+  await checkAdmin();
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  const {error} = await db.auth.signOut();
+  if (error) message(error.message, true);
+  await checkAdmin();
+});
+
+function resetForm() {
+  editingId = null;
+  $("schoolForm").reset();
+  $("formTitle").textContent = "إضافة مدرسة جديدة";
+  $("saveBtn").textContent = "حفظ المدرسة";
+  $("cancelBtn").classList.add("hidden");
+}
+
+function startEdit(s) {
+  editingId = s.id;
+  $("schoolName").value = s.name || "";
+  $("schoolType").value = s.type || "أخرى";
+  $("schoolLink").value = s.link || "";
+  $("formTitle").textContent = "تعديل بيانات المدرسة";
+  $("saveBtn").textContent = "حفظ التعديل";
+  $("cancelBtn").classList.remove("hidden");
+  $("manageArea").scrollIntoView({behavior:"smooth"});
+}
+
+$("cancelBtn").addEventListener("click", resetForm);
+
+$("schoolForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!isAdmin) return;
+
+  const record = {
+    name: $("schoolName").value.trim(),
+    type: $("schoolType").value,
+    link: $("schoolLink").value.trim() || null
+  };
+
+  if (!record.name) {
+    message("اكتب اسم المدرسة.", true);
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+
+  let result;
+  if (editingId) {
+    result = await db.from("schools").update(record).eq("id", editingId);
+  } else {
+    result = await db.from("schools").insert(record);
+  }
+
+  $("saveBtn").disabled = false;
+
+  if (result.error) {
+    message("حدث خطأ: " + result.error.message, true);
+    return;
+  }
+
+  message(editingId ? "تم تعديل المدرسة بنجاح." : "تمت إضافة المدرسة بنجاح.");
+  resetForm();
+  await loadSchools();
+});
+
+async function deleteSchool(s) {
+  if (!isAdmin) return;
+  if (!confirm("هل أنت متأكد من حذف مدرسة " + s.name + "؟")) return;
+
+  const {error} = await db.from("schools").delete().eq("id", s.id);
+
+  if (error) {
+    message("تعذر الحذف: " + error.message, true);
+    return;
+  }
+
+  message("تم حذف المدرسة.");
+  await loadSchools();
+}
+
+$("search").addEventListener("input", renderSchools);
+
+db.auth.onAuthStateChange(() => {
+  setTimeout(checkAdmin, 0);
+});
+
+(async function start() {
+  await checkAdmin();
+  await loadSchools();
+})();
+</script>
+</body>
+</html>doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
